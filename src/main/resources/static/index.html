@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Live Flight Tracker</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+</head>
+<body class="bg-gray-900 text-white p-6">
+  <div class="max-w-xl mx-auto text-center">
+    <h1 class="text-3xl font-bold text-blue-400 mb-4">OpenSky Flight Tracker</h1>
+    <input id="code" class="w-full p-2 rounded text-black" placeholder="Enter callsign e.g. DAL123">
+    <button id="btn" class="mt-3 px-4 py-2 bg-blue-600 rounded">Search</button>
+  </div>
+  <div id="map" class="mt-6" style="height:600px;"></div>
+
+<script>
+const map = L.map('map').setView([20,0], 2);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+document.getElementById('btn').addEventListener('click', async () => {
+  const code = document.getElementById('code').value.trim().toUpperCase();
+  if(!code) return;
+  const res = await fetch(`/api/flight/${code}`);
+  const data = await res.json();
+  if(!data.length) { alert('No live data found'); return; }
+  const f = data[0];
+  L.marker([f.latitude, f.longitude])
+    .addTo(map)
+    .bindPopup(`Callsign: ${f.callsign}<br>Alt: ${f.baroAltitude} m`)
+    .openPopup();
+  map.setView([f.latitude, f.longitude], 5);
+});
+</script>
+</body>
+</html>
